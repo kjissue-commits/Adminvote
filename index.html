@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bharat DigiVote — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron: #FF6B00;
+    --saffron-light: #FF8C38;
+    --saffron-glow: rgba(255,107,0,0.18);
+    --white: #FAFAF7;
+    --green: #138808;
+    --green-light: #1aad09;
+    --navy: #060C2B;
+    --navy-card: #0D1540;
+    --navy-border: rgba(255,255,255,0.08);
+    --text-muted: rgba(250,250,247,0.5);
+    --error: #FF4D4D;
+    --success: #22C55E;
+    --gold: #FFD700;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 10%, rgba(255,107,0,0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 80%, rgba(19,136,8,0.08) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; }
+
+  /* ── HEADER ── */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 36px;
+    border-bottom: 1px solid var(--navy-border);
+    background: rgba(6,12,43,0.9);
+    backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-emblem {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--saffron), #FF9A3C);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; color: white;
+    font-family: 'Syne', sans-serif;
+  }
+  .logo-text h1 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; }
+  .logo-text p  { font-size: 10px; color: var(--text-muted); letter-spacing: 1.5px; text-transform: uppercase; }
+
+  .header-right { display: flex; align-items: center; gap: 14px; }
+  .admin-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,107,0,0.12); border: 1px solid rgba(255,107,0,0.3);
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 12px; color: var(--saffron-light); font-weight: 600;
+  }
+  .live-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.3);
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 12px; color: var(--success); font-weight: 600;
+  }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--success);
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+
+  .btn-logout {
+    background: rgba(255,77,77,0.1); border: 1px solid rgba(255,77,77,0.3);
+    color: #FF4D4D; padding: 8px 16px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-logout:hover { background: rgba(255,77,77,0.2); }
+
+  /* ── LOGIN SCREEN ── */
+  #login-screen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .login-card {
+    background: var(--navy-card); border: 1px solid var(--navy-border);
+    border-radius: 24px; padding: 48px 40px; width: 100%; max-width: 420px;
+    text-align: center;
+  }
+  .login-icon { font-size: 56px; margin-bottom: 20px; }
+  .login-card h2 { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+  .login-card p { color: var(--text-muted); font-size: 14px; margin-bottom: 32px; }
+
+  .form-group { margin-bottom: 18px; text-align: left; }
+  .form-group label {
+    display: block; font-size: 11px; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 8px;
+  }
+  .form-group input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--navy-border);
+    border-radius: 12px; padding: 13px 16px;
+    color: var(--white); font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s; outline: none;
+  }
+  .form-group input:focus {
+    border-color: var(--saffron);
+    box-shadow: 0 0 0 3px var(--saffron-glow);
+  }
+  .btn-login {
+    width: 100%; padding: 15px;
+    background: linear-gradient(135deg, var(--saffron), #FF8C38);
+    color: white; font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 700;
+    border: none; border-radius: 12px; cursor: pointer;
+    box-shadow: 0 6px 24px rgba(255,107,0,0.35);
+    transition: all 0.2s; margin-top: 8px;
+  }
+  .btn-login:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(255,107,0,0.45); }
+  .login-error {
+    color: var(--error); font-size: 13px; margin-top: 14px;
+    display: none; padding: 10px; background: rgba(255,77,77,0.08);
+    border-radius: 8px; border: 1px solid rgba(255,77,77,0.2);
+  }
+
+  /* ── DASHBOARD ── */
+  #dashboard-screen { display: none; padding: 36px; max-width: 1100px; margin: 0 auto; }
+
+  .stats-top {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px; margin-bottom: 36px;
+  }
+  .stat-card {
+    background: var(--navy-card); border: 1px solid var(--navy-border);
+    border-radius: 16px; padding: 24px 22px;
+  }
+  .stat-card .s-icon { font-size: 28px; margin-bottom: 10px; }
+  .stat-card .s-num {
+    font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800;
+    background: linear-gradient(135deg, var(--white), rgba(250,250,247,0.6));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat-card .s-label { font-size: 12px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+
+  .section-title {
+    font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800;
+    margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+  }
+
+  /* ── CANDIDATE RESULTS ── */
+  .results-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px; margin-bottom: 40px;
+  }
+  .result-card {
+    background: var(--navy-card); border: 2px solid var(--navy-border);
+    border-radius: 20px; padding: 26px 22px;
+    position: relative; overflow: hidden; transition: all 0.3s;
+  }
+  .result-card.leader {
+    border-color: var(--gold);
+    box-shadow: 0 0 30px rgba(255,215,0,0.15);
+  }
+  .result-card.leader::before {
+    content: '👑 LEADING';
+    position: absolute; top: 14px; right: 14px;
+    font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    background: rgba(255,215,0,0.15); border: 1px solid rgba(255,215,0,0.4);
+    color: var(--gold); padding: 3px 10px; border-radius: 20px;
+  }
+  .rc-symbol { font-size: 36px; margin-bottom: 12px; }
+  .rc-name { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+  .rc-party { font-size: 12px; color: var(--text-muted); margin-bottom: 18px; }
+  .rc-votes {
+    font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 800;
+    background: linear-gradient(135deg, var(--saffron), #FFB347);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+  .rc-votes-label { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 14px; }
+  .rc-percent { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; font-weight: 600; }
+
+  /* Progress bar */
+  .progress-bg {
+    height: 8px; background: rgba(255,255,255,0.06);
+    border-radius: 8px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 8px;
+    background: linear-gradient(90deg, var(--saffron), #FFB347);
+    transition: width 1s ease;
+  }
+  .result-card.leader .progress-fill {
+    background: linear-gradient(90deg, var(--gold), #FFF176);
+  }
+
+  /* NOTA card */
+  .result-card.nota .rc-votes {
+    background: linear-gradient(135deg, #4A90E2, #A78BFA);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .result-card.nota .progress-fill {
+    background: linear-gradient(90deg, #4A90E2, #A78BFA);
+  }
+
+  /* ── VOTERS TABLE ── */
+  .voters-section {
+    background: var(--navy-card); border: 1px solid var(--navy-border);
+    border-radius: 20px; padding: 28px; margin-bottom: 36px;
+  }
+  .voters-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+  }
+  .search-box {
+    background: rgba(255,255,255,0.04); border: 1px solid var(--navy-border);
+    border-radius: 10px; padding: 9px 14px; color: var(--white);
+    font-size: 13px; font-family: 'DM Sans', sans-serif; outline: none;
+    width: 220px; transition: all 0.2s;
+  }
+  .search-box:focus { border-color: var(--saffron); }
+  .search-box::placeholder { color: rgba(250,250,247,0.25); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left; font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--text-muted); font-weight: 600; padding: 10px 14px;
+    border-bottom: 1px solid var(--navy-border);
+  }
+  td { padding: 12px 14px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge-voted { background: rgba(34,197,94,0.12); color: var(--success); border: 1px solid rgba(34,197,94,0.2); }
+
+  .no-data { text-align: center; padding: 40px; color: var(--text-muted); font-size: 14px; }
+
+  /* Spinner */
+  .spinner {
+    display: inline-block; width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-top-color: white; border-radius: 50%;
+    animation: spin 0.7s linear infinite; vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .last-updated { font-size: 12px; color: var(--text-muted); margin-top: -28px; margin-bottom: 36px; }
+
+  .tricolor-bar {
+    height: 3px; width: 80px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--saffron) 33%, white 33%, white 66%, var(--green) 66%);
+    margin-bottom: 28px;
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 14px 16px; }
+    #dashboard-screen { padding: 20px 14px; }
+    .stats-top { grid-template-columns: 1fr 1fr; }
+    .results-grid { grid-template-columns: 1fr; }
+    .search-box { width: 140px; }
+    table { font-size: 12px; }
+    th, td { padding: 10px 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header id="main-header" style="display:none">
+    <div class="logo">
+      <div class="logo-emblem">भ</div>
+      <div class="logo-text">
+        <h1>Bharat DigiVote</h1>
+        <p>Admin Dashboard</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="live-badge"><div class="live-dot"></div> Live</div>
+      <div class="admin-badge">🛡️ Admin</div>
+      <button class="btn-logout" onclick="adminLogout()">Logout</button>
+    </div>
+  </header>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="login-icon">🛡️</div>
+      <h2>Admin Login</h2>
+      <p>Sirf authorized admin hi access kar sakta hai</p>
+      <div class="form-group">
+        <label>Admin Email</label>
+        <input type="email" id="admin-email" placeholder="roy@voteindia.com"
+          onkeydown="if(event.key==='Enter')document.getElementById('admin-pass').focus()" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="admin-pass" placeholder="••••••••"
+          onkeydown="if(event.key==='Enter')adminLogin()" />
+      </div>
+      <button class="btn-login" id="login-btn" onclick="adminLogin()">🔑 Login Karo</button>
+      <div class="login-error" id="login-error"></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD SCREEN -->
+  <div id="dashboard-screen">
+
+    <div class="tricolor-bar"></div>
+
+    <!-- TOP STATS -->
+    <div class="stats-top">
+      <div class="stat-card">
+        <div class="s-icon">🗳️</div>
+        <div class="s-num" id="stat-total">—</div>
+        <div class="s-label">Total Votes Cast</div>
+      </div>
+      <div class="stat-card">
+        <div class="s-icon">👥</div>
+        <div class="s-num" id="stat-registered">—</div>
+        <div class="s-label">Registered Voters</div>
+      </div>
+      <div class="stat-card">
+        <div class="s-icon">📊</div>
+        <div class="s-num" id="stat-turnout">—%</div>
+        <div class="s-label">Voter Turnout</div>
+      </div>
+      <div class="stat-card">
+        <div class="s-icon">🏆</div>
+        <div class="s-num" id="stat-leader" style="font-size:16px;-webkit-text-fill-color:var(--gold)">—</div>
+        <div class="s-label">Current Leader</div>
+      </div>
+    </div>
+
+    <p class="last-updated" id="last-updated">Loading...</p>
+
+    <!-- RESULTS -->
+    <div class="section-title">📊 Live Vote Count — Lok Sabha GE 2026</div>
+    <div class="results-grid" id="results-grid">
+      <div class="no-data"><span class="spinner"></span> Votes load ho rahe hain...</div>
+    </div>
+
+    <!-- VOTERS LIST -->
+    <div class="voters-section">
+      <div class="voters-header">
+        <div class="section-title" style="margin-bottom:0">👤 Voter List</div>
+        <input class="search-box" id="search-box" placeholder="🔍 Email search..." oninput="filterVoters()" />
+      </div>
+      <div id="voters-table-wrap">
+        <div class="no-data"><span class="spinner"></span> Voters load ho rahe hain...</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp }   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, collection, onSnapshot, query, orderBy, getDocs }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey:            "AIzaSyCb3xgxTPMRxXSzYebbaxNe_Rqs9Lk6lZI",
+    authDomain:        "votingindia-b6f8f.firebaseapp.com",
+    projectId:         "votingindia-b6f8f",
+    storageBucket:     "votingindia-b6f8f.firebasestorage.app",
+    messagingSenderId: "664270163564",
+    appId:             "1:664270163564:web:7961907099d58ea6f61249"
+  };
+
+  const ADMIN_EMAIL = "roy@voteindia.com";
+
+  const app  = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db   = getFirestore(app);
+
+  let allVoters = [];
+  let unsubVotes = null;
+
+  // ── Auth state ──
+  onAuthStateChanged(auth, user => {
+    if (user && user.email === ADMIN_EMAIL) {
+      showDashboard(user);
+    } else if (user) {
+      // Logged in but not admin
+      signOut(auth);
+      showLoginError("❌ Sirf admin access kar sakta hai.");
+    } else {
+      showLoginScreen();
+    }
+  });
+
+  // ── ADMIN LOGIN ──
+  window.adminLogin = async function() {
+    const email = document.getElementById('admin-email').value.trim();
+    const pass  = document.getElementById('admin-pass').value;
+    const btn   = document.getElementById('login-btn');
+    const err   = document.getElementById('login-error');
+    err.style.display = 'none';
+
+    if (!email || !pass) {
+      showLoginError("Email aur password dono bharо.");
+      return;
+    }
+    if (email !== ADMIN_EMAIL) {
+      showLoginError("❌ Ye admin account nahi hai.");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Login ho raha hai...';
+
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+    } catch(e) {
+      let msg = "❌ Login nahi hua. ";
+      if (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password') msg = "❌ Password galat hai.";
+      else if (e.code === 'auth/user-not-found') msg = "❌ Admin account nahi mila. Pehle register karo.";
+      else if (e.code === 'auth/too-many-requests') msg = "❌ Bahut zyada attempts. Thodi der baad try karo.";
+      else msg += e.message;
+      showLoginError(msg);
+      btn.disabled = false;
+      btn.innerHTML = '🔑 Login Karo';
+    }
+  };
+
+  // ── ADMIN LOGOUT ──
+  window.adminLogout = async function() {
+    if (unsubVotes) unsubVotes();
+    await signOut(auth);
+  };
+
+  function showLoginScreen() {
+    document.getElementById('login-screen').style.display    = 'flex';
+    document.getElementById('dashboard-screen').style.display = 'none';
+    document.getElementById('main-header').style.display      = 'none';
+  }
+
+  function showLoginError(msg) {
+    const err = document.getElementById('login-error');
+    err.textContent = msg;
+    err.style.display = 'block';
+  }
+
+  // ── SHOW DASHBOARD ──
+  function showDashboard(user) {
+    document.getElementById('login-screen').style.display     = 'none';
+    document.getElementById('dashboard-screen').style.display = 'block';
+    document.getElementById('main-header').style.display      = 'flex';
+    startLiveListeners();
+  }
+
+  // ── LIVE FIRESTORE LISTENER ──
+  function startLiveListeners() {
+    const votesCol = collection(db, 'votes');
+
+    unsubVotes = onSnapshot(votesCol, snapshot => {
+      const votes = [];
+      snapshot.forEach(d => votes.push({ id: d.id, ...d.data() }));
+      renderResults(votes);
+      renderVotersTable(votes);
+      updateStats(votes);
+      const now = new Date();
+      document.getElementById('last-updated').textContent =
+        '🔄 Last updated: ' + now.toLocaleTimeString('en-IN');
+    }, err => {
+      console.error('Snapshot error:', err);
+    });
+  }
+
+  // ── CANDIDATES config ──
+  const CANDIDATES = [
+    { name: 'Prakash Ambedkar',  party: 'Vanchit Bahujan Aaghadi (VBA)', symbol: '🐘' },
+    { name: 'Eknath Shinde',     party: 'Shivsena (Shinde Gat)',          symbol: '🏹' },
+    { name: 'Uddhav Thackeray',  party: 'Shivsena (UBT)',                 symbol: '🔥' },
+    { name: 'Ajit Dada Pawar',   party: 'Rashtravadi Congress Party (NCP)',symbol: '⏰' },
+    { name: 'NOTA',              party: 'None of the Above',               symbol: '🚫' },
+  ];
+
+  // ── RENDER RESULTS ──
+  function renderResults(votes) {
+    const total = votes.length;
+    const counts = {};
+    CANDIDATES.forEach(c => counts[c.name] = 0);
+    votes.forEach(v => {
+      if (counts[v.candidate] !== undefined) counts[v.candidate]++;
+      else counts[v.candidate] = (counts[v.candidate] || 0) + 1;
+    });
+
+    const maxVotes = Math.max(...Object.values(counts), 1);
+    const leader   = Object.entries(counts).sort((a,b) => b[1]-a[1])[0];
+
+    document.getElementById('stat-leader').textContent = leader && leader[1] > 0 ? leader[0].split(' ')[0] : '—';
+
+    const grid = document.getElementById('results-grid');
+    if (total === 0) {
+      grid.innerHTML = '<div class="no-data">🗳️ Abhi tak koi vote nahi aaya.</div>';
+      return;
+    }
+
+    grid.innerHTML = CANDIDATES.map(c => {
+      const v    = counts[c.name] || 0;
+      const pct  = total > 0 ? ((v / total) * 100).toFixed(1) : '0.0';
+      const isLeader = v === maxVotes && v > 0 && c.name !== 'NOTA';
+      const isNota   = c.name === 'NOTA';
+      return `
+        <div class="result-card ${isLeader ? 'leader' : ''} ${isNota ? 'nota' : ''}">
+          <div class="rc-symbol">${c.symbol}</div>
+          <div class="rc-name">${c.name}</div>
+          <div class="rc-party">${c.party}</div>
+          <div class="rc-votes">${v}</div>
+          <div class="rc-votes-label">Votes</div>
+          <div class="rc-percent">${pct}% of total votes</div>
+          <div class="progress-bg">
+            <div class="progress-fill" style="width:${total>0?(v/maxVotes*100):0}%"></div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── RENDER VOTERS TABLE ──
+  function renderVotersTable(votes) {
+    allVoters = votes;
+    displayVoters(votes);
+  }
+
+  function displayVoters(votes) {
+    const wrap = document.getElementById('voters-table-wrap');
+    if (votes.length === 0) {
+      wrap.innerHTML = '<div class="no-data">Koi voter nahi mila.</div>';
+      return;
+    }
+    wrap.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Email</th>
+            <th>Vote Diya</th>
+            <th>Party</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${votes.map((v, i) => `
+            <tr>
+              <td style="color:var(--text-muted)">${i+1}</td>
+              <td>${v.email || v.phone || '—'}</td>
+              <td>${v.symbol || ''} ${v.candidate || '—'}</td>
+              <td style="color:var(--text-muted);font-size:12px">${v.party || '—'}</td>
+              <td style="color:var(--text-muted);font-size:12px">${v.timestamp ? new Date(v.timestamp.seconds*1000).toLocaleString('en-IN',{dateStyle:'short',timeStyle:'short'}) : '—'}</td>
+              <td><span class="badge badge-voted">✓ Voted</span></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  window.filterVoters = function() {
+    const q = document.getElementById('search-box').value.toLowerCase();
+    const filtered = allVoters.filter(v =>
+      (v.email||'').toLowerCase().includes(q) ||
+      (v.candidate||'').toLowerCase().includes(q) ||
+      (v.party||'').toLowerCase().includes(q)
+    );
+    displayVoters(filtered);
+  };
+
+  // ── UPDATE TOP STATS ──
+  async function updateStats(votes) {
+    document.getElementById('stat-total').textContent = votes.length;
+
+    // Count registered users from aadhaar_index
+    try {
+      const snap = await getDocs(collection(db, 'aadhaar_index'));
+      const reg  = snap.size;
+      document.getElementById('stat-registered').textContent = reg;
+      const turnout = reg > 0 ? ((votes.length / reg) * 100).toFixed(1) : '0.0';
+      document.getElementById('stat-turnout').textContent = turnout + '%';
+    } catch(e) {
+      document.getElementById('stat-registered').textContent = '—';
+      document.getElementById('stat-turnout').textContent = '—%';
+    }
+  }
+
+</script>
+</body>
+</html>
